@@ -1,0 +1,225 @@
+{
+  "screen": {
+    "screen_id": "home_dashboard_v2",
+    "version": "2.1.0",
+    "feature_flags": {
+      "show_wallet_section": true,
+      "show_recommendation_section": true,
+      "enable_live_gold_rate": true,
+      "show_price_trend_chart": true,
+      "show_bottom_nav": true,
+      "show_calculator_section": true,
+      "show_faq_section": true,
+      "show_unknown_test": false
+    },
+    "components": [
+      {
+        "id": "home-header",
+        "type": "header",
+        "data": {
+          "greeting": "Good Morning",
+          "user_name": "Anupam",
+          "profile_icon": "profile",
+          "notification_icon": "bell"
+        }
+      },
+      {
+        "id": "promo-carousel",
+        "type": "banner_carousel",
+        "data": {
+          "auto_scroll_ms": 3500,
+          "items": [
+            {
+              "id": "buy-24k-gold",
+              "image": "asset://goldbar",
+              "title": "The easiest way\nto buy 24K pure\ngold online",
+              "subtitle": "Start investing in gold starting\nas low as ₹1",
+              "redirect_url": "/buy-gold"
+            },
+            {
+              "id": "festival-gold-offer",
+              "image": "asset://goldbar",
+              "title": "Save smarter with\n24K digital gold",
+              "subtitle": "Build a gold reserve with\nflexible daily buys",
+              "redirect_url": "/buy-gold"
+            },
+            {
+              "id": "secure-gold-wallet",
+              "image": "asset://goldbar",
+              "title": "Your gold stays\ninsured and secure",
+              "subtitle": "Redeem or sell anytime\nfrom your wallet",
+              "redirect_url": "/wallet"
+            }
+          ]
+        }
+      },
+      {
+        "id": "trend-chart",
+        "type": "price_trend_chart",
+        "feature_flag": "show_price_trend_chart",
+        "data": {
+          "title": "Gold Price Trends",
+          "range_label": "3m",
+          "change_label": "6.16%",
+          "selected_range": "3M",
+          "ranges": ["1M", "3M", "6M", "1Y", "3Y"],
+          "tooltip": {
+            "date": "19/02/2022",
+            "price": "₹5,303.99"
+          },
+          "points": [
+            15, 19, 24, 31, 31, 55, 66, 50, 64, 65, 68, 57, 78, 66, 73, 62, 29,
+            25, 14
+          ]
+        }
+      },
+      {
+        "id": "buy-gold-cta",
+        "type": "sticky_cta",
+        "data": {
+          "text": "BUY GOLD",
+          "redirect_url": "/buy-gold"
+        }
+      },
+      {
+        "id": "investment-options",
+        "type": "investment_cards",
+        "data": {
+          "title": "Gold actions",
+          "items": [
+            {
+              "title": "Start your\ngold saving plan\nwith UPI",
+              "description": "Invest monthly with UPI autopay",
+              "icon": "upi",
+              "cta": "Start Now"
+            },
+            {
+              "title": "Find your\nPerfect\nInvestment",
+              "description": "Compare gold plans by goal",
+              "icon": "gold",
+              "cta": "Explore"
+            },
+            {
+              "title": "Digital Gold\nWallet",
+              "description": "Track balance and redemptions",
+              "icon": "wallet",
+              "cta": "View Wallet"
+            }
+          ]
+        }
+      },
+      {
+        "id": "bottom-nav",
+        "type": "bottom_nav",
+        "feature_flag": "show_bottom_nav",
+        "data": {
+          "items": [
+            { "label": "home", "icon": "home", "active": true },
+            { "label": "buy", "icon": "buy" },
+            { "label": "sell", "icon": "sell" },
+            { "label": "profile", "icon": "profile" }
+          ]
+        }
+      },
+      {
+        "id": "gold-rate",
+        "type": "gold_rate_banner",
+        "feature_flag": "show_recommendation_section",
+        "data": {
+          "title": "Today's Gold Rate",
+          "price": "Rs.9,245 / gram",
+          "change": "+Rs.75",
+          "updated_at": "10:30 AM",
+          "cta_text": "Buy Now",
+          "purity_badge": "24K - 999.9",
+          "refresh_seconds": 354
+        }
+      },
+      {
+        "id": "recommendations",
+        "type": "recommended_products",
+        "feature_flag": "show_recommendation_section",
+        "data": {
+          "title": "Recommended products",
+          "items": [
+            {
+              "id": "gold-plus",
+              "title": "Gold Plus 12M",
+              "returns": "Projected 8.4% p.a.",
+              "risk_label": "Low risk",
+              "cta": "View"
+            },
+            {
+              "id": "balanced-gold",
+              "title": "Balanced Gold Basket",
+              "returns": "Projected 10.1% p.a.",
+              "risk_label": "Medium risk",
+              "cta": "Compare"
+            },
+            {
+              "id": "redeemable-coin",
+              "title": "Redeemable Coin Plan",
+              "returns": "0 making charge",
+              "risk_label": "Low risk",
+              "cta": "Start"
+            }
+          ]
+        }
+      },
+      {
+        "id": "calculator",
+        "type": "dynamic_form",
+        "feature_flag": "show_calculator_section",
+        "data": {
+          "title": "Calculate Your Investment",
+          "subtitle": "Estimate potential value before starting.",
+          "fields": [
+            {
+              "id": "amount",
+              "type": "input",
+              "label": "Investment Amount",
+              "placeholder": "Enter amount",
+              "keyboard_type": "numeric"
+            },
+            {
+              "id": "duration",
+              "type": "dropdown",
+              "label": "Duration",
+              "options": ["6 Months", "12 Months", "24 Months"]
+            }
+          ],
+          "cta": "Calculate",
+          "annual_return_rate": 0.084
+        }
+      },
+      {
+        "id": "faq",
+        "type": "faq_section",
+        "feature_flag": "show_faq_section",
+        "data": {
+          "title": "Questions investors ask",
+          "items": [
+            {
+              "question": "Is digital gold safe?",
+              "answer": "Yes, it is backed by physical gold stored with trusted vault partners."
+            },
+            {
+              "question": "Can I redeem physical gold?",
+              "answer": "Yes, redemption options depend on available denominations and serviceable locations."
+            },
+            {
+              "question": "How often does the gold rate update?",
+              "answer": "The live rate stream can update the price without refreshing the app."
+            }
+          ]
+        }
+      },
+      {
+        "id": "future-test",
+        "type": "premium_exclusive_section",
+        "feature_flag": "show_unknown_test",
+        "data": {}
+      }
+    ]
+  }
+}

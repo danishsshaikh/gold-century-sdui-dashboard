@@ -1,97 +1,155 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Gold Century SDUI Home
 
-# Getting Started
+This is a React Native take-home assignment for a gold investment app. The home dashboard is rendered from an HTTP JSON response, not from a local TS object. The client owns the renderers and the backend response owns the section order, copy, cards, image tokens, feature flags, chart seed data, and CTAs.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+The visual direction follows the supplied Gold Century references: dark charcoal surfaces, restrained gold accents, a price chart with range chips, a full-width Buy Gold CTA, investment cards, product cards, a calculator, FAQ rows, and a bottom nav.
 
-## Step 1: Start Metro
+## Run It
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
-
-To start the Metro dev server, run the following command from the root of your React Native project:
+Install packages:
 
 ```sh
-# Using npm
-npm start
+yarn install
+```
 
-# OR using Yarn
+Start the mock backend:
+
+```sh
+yarn mock:api
+```
+
+It serves:
+
+```text
+GET http://localhost:3001/health
+GET http://localhost:3001/api/v1/screens/home-dashboard
+```
+
+Start Metro in another terminal:
+
+```sh
 yarn start
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
+Run the app:
 
 ```sh
-# Using npm
-npm run android
-
-# OR using Yarn
 yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
+# or
 yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+Android emulator builds call `http://10.0.2.2:3001`. iOS simulator builds call `http://localhost:3001`. For a physical device, expose the mock backend on the local network and update `src/services/homeDashboardApi.ts` with that machine IP.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## Checks
 
-## Step 3: Modify your app
+```sh
+yarn lint
+npx tsc --noEmit
+yarn test
+```
 
-Now that you have successfully run the app, let's make changes!
+If Jest gets stuck on a local Watchman issue, this is the command I use:
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+```sh
+yarn test --runInBand --watchman=false
+```
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+## What Is SDUI-Backed
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+The home screen response lives in `mock-backend/responses/home-dashboard.json`.
 
-## Congratulations! :tada:
+It currently drives:
 
-You've successfully run and modified your React Native App. :partying_face:
+- Header
+- Promotional banner carousel
+- Price trend chart
+- Buy Gold sticky CTA
+- Investment cards, including SIP, one-time buy, and wallet
+- Bottom nav
+- Gold rate banner
+- Recommended products
+- Dynamic calculator form
+- FAQ section
+- Unknown component test case
 
-### Now what?
+The renderer lives in `src/sdui/ScreenRenderer.tsx`. It reads each component node, checks the feature flag, looks up the native renderer in `src/sdui/registry.ts`, and renders it. Unknown component types are logged and shown as a safe fallback instead of crashing the app.
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+The Buy Gold CTA opens `src/screens/BuyGoldScreen.tsx`. That screen is a connected demo flow, but it is not SDUI-rendered yet. I kept it that way because the assignment mainly asks for the home dashboard to be server-driven, and payment-style flows need tighter control than a first-pass schema should have.
 
-# Troubleshooting
+## Backend Shape
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+The mock backend is intentionally boring:
 
-# Learn More
+- `mock-backend/server.js` is a tiny Node HTTP server.
+- `mock-backend/responses/home-dashboard.json` is the versioned screen fixture.
+- `mock-backend/README.md` documents the local routes.
 
-To learn more about React Native, take a look at the following resources:
+The app fetches the response in `src/services/homeDashboardApi.ts`, validates the top-level contract in `src/sdui/schemaValidation.ts`, then stores the last successful response in memory. That gives the current session a basic fallback if the next request fails.
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+## Images And Icons
+
+The backend sends stable strings such as `asset://goldbar`, `upi`, `gold`, `wallet`, `bell`, and `home`. The client maps those strings to bundled assets or vector-like native drawing code.
+
+This is deliberate. A real backend should not decide arbitrary local require paths. It should send semantic asset IDs or safe remote URLs, and the app should decide what it is allowed to load.
+
+Bundled image assets used in this version:
+
+- `src/assets/images/goldbar.png`
+- `src/assets/images/UPI.png`
+
+Remote `http` and `https` image URLs are also supported by the image resolver.
+
+## Live Gold Rate
+
+The assignment asks for WebSocket-style live price updates. In this repo the stream is simulated in `src/services/goldRateSocket.ts` with a timed publisher. It sends the same payload shape a socket would send:
+
+```json
+{
+  "event": "gold_rate_updated",
+  "data": {
+    "new_price": "Rs.9,320 / gram",
+    "change": "+Rs.150",
+    "updated_at": "10:45 AM"
+  }
+}
+```
+
+The live update only changes the gold rate state. It does not refetch the whole dashboard.
+
+## Feature Flags
+
+Flags live under `screen.feature_flags` in the response. Components can also carry a `feature_flag` key.
+
+Examples in the fixture:
+
+- `show_wallet_section`
+- `show_recommendation_section`
+- `enable_live_gold_rate`
+- `show_price_trend_chart`
+- `show_bottom_nav`
+- `show_calculator_section`
+- `show_faq_section`
+- `show_unknown_test`
+
+The wallet card is also guarded at item level, so the renderer can hide one card without hiding the whole investment section.
+
+## Known Limits
+
+This is a take-home build, not a full production SDUI platform.
+
+- The schema guard is lightweight. It catches broken top-level responses, but it is not a full JSON Schema validator.
+- Offline fallback is in memory only. Relaunching the app clears it.
+- The live price feed is simulated, not backed by a real WebSocket server.
+- Redirect handling is intentionally narrow. `/buy-gold` is wired. Other URLs are analytics-only unless the app adds routes for them.
+- The Buy Gold screen is connected from SDUI, but the screen itself is local native UI.
+
+## What I Would Do Next
+
+First, I would add a proper schema package shared by backend and app. That would include JSON Schema validation, fixtures for every supported version, and migration tests.
+
+Second, I would replace the simulated stream with a real socket client: reconnect, heartbeat, stale price copy, and telemetry for disconnects.
+
+Third, I would persist the last compatible screen response with a TTL. The fallback order should be fresh response, cached compatible response, bundled safe response, then a retry state.
+
+For a money app, I would also add URL allowlists, schema signing, minimum app version checks, and typed native intents for payment or KYC flows.
